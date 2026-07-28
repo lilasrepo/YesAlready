@@ -5,7 +5,7 @@ using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using ECommons.GameHelpers;
 using ECommons.Reflection;
-using ImGuiNET;
+using Dalamud.Bindings.ImGui;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -421,7 +421,7 @@ internal class MainWindow : Window
             bool nullPtr;
             unsafe
             {
-                nullPtr = payload.NativePtr == null;
+                nullPtr = payload.Handle == null;
             }
 
             var targetNode = node;

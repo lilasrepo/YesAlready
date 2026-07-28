@@ -83,13 +83,10 @@ public class Watcher : IDisposable
             Service.Watcher.LastSelectedListEntry = null;
     }
 
-    private unsafe void FireCallbackDetour(AtkUnitBase* thisPtr, uint valueCount, AtkValue* values, bool close)
+    private unsafe bool FireCallbackDetour(AtkUnitBase* thisPtr, uint valueCount, AtkValue* values, bool close)
     {
         if (thisPtr->NameString is not ("SelectString" or "SelectIconString"))
-        {
-            _fireCallbackHook.Original(thisPtr, valueCount, values, close);
-            return;
-        }
+            return _fireCallbackHook.Original(thisPtr, valueCount, values, close);
 
         try
         {
@@ -109,7 +106,8 @@ public class Watcher : IDisposable
         catch (Exception ex)
         {
             PluginLog.Error($"Exception in {nameof(FireCallbackDetour)}: {ex.Message}");
+            return _fireCallbackHook.Original(thisPtr, valueCount, values, close);
         }
-        _fireCallbackHook.Original(thisPtr, valueCount, values, close);
+        return _fireCallbackHook.Original(thisPtr, valueCount, values, close);
     }
 }
