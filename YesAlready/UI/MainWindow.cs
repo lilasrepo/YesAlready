@@ -1,4 +1,4 @@
-using Dalamud.Game.Text;
+﻿using Dalamud.Game.Text;
 using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility.Raii;
@@ -75,7 +75,11 @@ internal class MainWindow : Window
             DisplayMiscOptions();
             using (var tab = ImRaii.TabItem("Log"))
                 if (tab)
-                    InternalLog.PrintImgui();
+                {
+                    using var child = ImRaii.Child("LogContent", Vector2.Zero);
+                    if (child)
+                        InternalLog.PrintImgui();
+                }
         }
     }
 
@@ -87,6 +91,8 @@ internal class MainWindow : Window
         if (!tab) return;
         using var idScope = ImRaii.PushId($"{tabName}Options");
         displayButtons();
+        using var child = ImRaii.Child($"{tabName}NodeList", Vector2.Zero);
+        if (!child) return;
         displayNodes();
     }
 
@@ -95,6 +101,8 @@ internal class MainWindow : Window
     {
         using var tab = ImRaii.TabItem("Settings");
         if (!tab) return;
+        using var child = ImRaii.Child("SettingsContent", Vector2.Zero);
+        if (!child) return;
         using (ImRaii.PushId("Server info bar"))
         {
             try
@@ -432,7 +440,8 @@ internal class MainWindow : Window
                 var targetRoot = GetRootFolder(targetNode);
 
                 // Only allow drag and drop within the same root folder
-                if (draggedRoot == targetRoot)
+                // Reject drops that would nest a folder under itself
+                if (draggedRoot == targetRoot && !WouldCreateLoop(DraggedNode, targetNode))
                 {
                     if (C.TryFindParent(DraggedNode, out var draggedNodeParent))
                     {
@@ -477,6 +486,26 @@ internal class MainWindow : Window
 
             ImGui.EndDragDropTarget();
         }
+    }
+
+    // moving a folder into itself or a descendant orphans the subtree from the root
+    private static bool WouldCreateLoop(ITextNode dragged, ITextNode target)
+    {
+        if (dragged is not TextFolderNode draggedFolder)
+            return false;
+
+        if (ReferenceEquals(target, draggedFolder))
+            return true;
+
+        var current = target;
+        while (C.TryFindParent(current, out var parent) && parent != null)
+        {
+            if (ReferenceEquals(parent, draggedFolder))
+                return true;
+            current = parent;
+        }
+
+        return false;
     }
 
     private static TextFolderNode GetRootFolder(ITextNode node)
