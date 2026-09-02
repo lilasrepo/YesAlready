@@ -1,4 +1,4 @@
-﻿using Dalamud.Game.Text.SeStringHandling;
+using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
 using Dalamud.Plugin;
 using ECommons.EzDTR;
@@ -192,7 +192,7 @@ public class YesAlready : IDalamudPlugin
             return;
         }
 
-        Configuration.CreateNode<TextEntryNode>(C.RootFolder, createFolder, zoneRestricted ? Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>()!.GetRowOrDefault(Player.Territory)?.PlaceName.Value.Name.ToString() ?? string.Empty : null, !selectNo);
+        Configuration.CreateNode<TextEntryNode>(C.RootFolder, createFolder, zoneRestricted ? Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>()!.GetRowOrDefault(Player.Territory.RowId)?.PlaceName.Value.Name.ToString() ?? string.Empty : null, !selectNo);
         C.Save();
 
         Svc.Chat.PrintPluginMessage("Added a new text entry.");

@@ -134,7 +134,7 @@ public abstract class TextMatchingFeature : AddonFeature
     {
         if (node is IZoneRestrictedNode { ZoneRestricted: true } zoneNode)
         {
-            var ttRow = Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>()!.GetRowOrDefault(Player.Territory);
+            var ttRow = Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>()!.GetRowOrDefault(Player.Territory.RowId);
             if (ttRow is { } tt && !tt.PlaceName.Value.Name.IsEmpty)
             {
                 var name = tt.PlaceName.Value.Name;
