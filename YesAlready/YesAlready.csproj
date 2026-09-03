@@ -10,7 +10,7 @@
 
 	<PropertyGroup>
 		<Authors>daemitus, croizat</Authors>
-		<Version>1.15.2.6</Version>
+		<Version>1.15.2.7</Version>
 		<LangVersion>preview</LangVersion>
 	</PropertyGroup>
   <PropertyGroup>

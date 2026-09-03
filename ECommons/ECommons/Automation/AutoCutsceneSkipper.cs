@@ -1,4 +1,4 @@
-﻿using Dalamud;
+using Dalamud;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Hooking;
 using Dalamud.Utility.Signatures;
@@ -35,7 +35,8 @@ public unsafe class AutoCutsceneSkipper
         try
         {
             if(CutsceneHandleInputHook != null) throw new Exception($"{nameof(AutoCutsceneSkipper)} module is already initialized!");
-            CutsceneHandleInputHook = new("48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 48 83 EC 40 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 44 24 ?? 80 79 29 00", CutsceneHandleInputDetour);
+            // C-fix(TC 7.20): the 3.2.1.15 value is game-7.5; this is the 3.0.1.29 value that ran on the TC client (re-applied 2026-09-03, GATE).
+            CutsceneHandleInputHook = new("48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 48 83 EC 40 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 44 24 ?? 80 79 28 00", CutsceneHandleInputDetour);
             PluginLog.Information($"AutoCutsceneSkipper requested");
             Condition = cutsceneSkipCondition;
             ConditionPatch = new("75 11 BA ?? ?? ?? ?? 48 8B CF E8 ?? ?? ?? ?? 84 C0 74 4C", 0, new("EB"), false);

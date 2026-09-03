@@ -18,7 +18,8 @@ public class GameObjectCtor
 {
     public delegate void GameObjectConstructorCallbackDelegate(nint objectAddress);
 
-    public const string Sig = "48 8D 05 ?? ?? ?? ?? 48 89 01 33 C0 48 89 41 10 48 89 41 18 89 81 ?? ?? ?? ?? 48 89 81";
+    // C-fix(TC 7.20): the 3.2.1.15 value is game-7.5; this is the 3.0.1.29 value that ran on the TC client (re-applied 2026-09-03, GATE).
+    public const string Sig = "48 8D 05 ?? ?? ?? ?? C7 81 ?? ?? ?? ?? ?? ?? ?? ?? 48 89 01 48 8B C1 C3";
 
     private static Hook<GameObjectConstructorDelegate> GameObjectConstructorHook;
 

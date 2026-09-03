@@ -1,4 +1,4 @@
-﻿using Dalamud.Hooking;
+using Dalamud.Hooking;
 using ECommons.DalamudServices;
 using ECommons.EzHookManager;
 using ECommons.Logging;
@@ -9,7 +9,8 @@ namespace ECommons.Hooks;
 
 public static class DirectorUpdate
 {
-    private static readonly string Sig = "40 53 57 48 83 EC 58 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 44 24 ?? 41 8B F9";
+    // C-fix(TC 7.20): the 3.2.1.15 value is game-7.5; this is the 3.0.1.29 value that ran on the TC client (re-applied 2026-09-03, GATE).
+    private static readonly string Sig = "48 89 5C 24 ?? 57 48 83 EC 30 41 8B D9 41 8B F8 E8 ?? ?? ?? ?? 48 85 C0";
 
     public delegate void ProcessDirectorUpdate(nint a1, uint a2, DirectorUpdateCategory a3, uint a4, uint a5, int a6, int a7, int a8, int a9);
     internal static Hook<ProcessDirectorUpdate> ProcessDirectorUpdateHook = null;
