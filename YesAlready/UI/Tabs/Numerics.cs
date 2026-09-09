@@ -31,7 +31,7 @@ public static class Numerics
             var createFolder = io.KeyShift;
             var zoneRestricted = io.KeyCtrl;
 
-            Configuration.CreateNode<NumericsEntryNode>(NumericsRootFolder, createFolder, zoneRestricted ? Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>()!.GetRowOrDefault(Player.Territory.RowId)?.PlaceName.Value.Name.ToString() ?? string.Empty : null);
+            Configuration.CreateNode<NumericsEntryNode>(NumericsRootFolder, createFolder, zoneRestricted ? Player.Territory.Value.PlaceName.Value.Name.ToString() : null);
             C.Save();
         }
 

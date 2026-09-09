@@ -42,8 +42,14 @@ public partial class Configuration() : IPluginConfiguration
     public bool ContentsFinderConfirmEnabled { get; set; } = false;
     public bool ContentsFinderOneTimeConfirmEnabled { get; set; } = false;
     public bool InclusionShopRememberEnabled { get; set; } = false;
-    public uint InclusionShopRememberCategory { get; set; } = 0;
-    public uint InclusionShopRememberSubcategory { get; set; } = 0;
+    public List<InclusionShopSave> InclusionShopSaves { get; set; } = [];
+
+    public struct InclusionShopSave
+    {
+        public uint ShopId { get; set; }
+        public byte Category { get; set; }
+        public byte SubCategory { get; set; }
+    }
     public bool GuildLeveDifficultyConfirm { get; set; } = false;
     public bool FallGuysRegisterConfirm { get; set; } = false;
     public bool FallGuysExitConfirm { get; set; } = false;
@@ -59,7 +65,9 @@ public partial class Configuration() : IPluginConfiguration
     public bool AutoCollectable { get; set; } = false;
     public bool LotteryWeeklyInput { get; set; } = false;
     public bool TradeMultiple { get; set; } = false;
-    public TradeMultipleMode TransmuteMode { get; set; } = TradeMultipleMode.AllSame;
+    public TradeMultipleMode TransmuteMode { get; set; } = TradeMultipleMode.AllDifferent;
+    public bool TradeMultipleRequireUnique { get; set; } = false;
+    public List<uint> TradeMultipleBlacklistItemIds { get; set; } = [];
     public bool KupoOfFortune { get; set; } = false;
     public bool CustomDeliveries { get; set; } = false;
     public bool MKSRecordQuit { get; set; } = false;

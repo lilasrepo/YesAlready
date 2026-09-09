@@ -9,7 +9,6 @@ using Lumina.Excel.Sheets;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using YesAlready.Interface;
 using YesAlready.UI;
@@ -30,7 +29,23 @@ public class YesAlready : IDalamudPlugin
     public YesAlready(IDalamudPluginInterface pluginInterface)
     {
         P = this;
+        // porting-note(api13) MUST RE-APPLY: upstream initialises clib BEFORE ECommons.
+        // clib's Svc.Init -> RegisterPluginServices constructs every IPluginService, including
+        // FeatureRegistry, whose ctor instantiates every BaseFeature -- and those ctors call
+        // ECommons' EzSignatureHelper.Initialize(this). With ECommons still uninitialised its
+        // Svc.Log is null, so the moment any signature fails to resolve on the TC binary the
+        // handler's own PluginLog.Error NREs, escapes EzSignatureHelper's catch, and takes the
+        // whole plugin ctor down -- Dalamud reports it as a plugin-constructor bind/invoke
+        // failure and YesAlready never loads (observed 2026-09-09).
+        // Upstream never sees it because its signatures all resolve on game 7.5x.
+        // Swapping the two lines restores the pre-clib ordering: ECommons is live before any
+        // feature is constructed, so a dead signature degrades to a logged error again.
         ECommonsMain.Init(pluginInterface, P);
+        clib.CLibMain.Init(pluginInterface, this);
+
+#if LOCAL_CS
+        pluginInterface.InitCustomClientStructs();
+#endif
 
         C = Svc.PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
         C.Migrate();
@@ -39,6 +54,7 @@ public class YesAlready : IDalamudPlugin
         EzConfigGui.Init(new MainWindow().Draw);
         EzConfigGui.WindowSystem.AddWindow(new ZoneListWindow());
         EzConfigGui.WindowSystem.AddWindow(new ConditionsListWindow());
+        EzConfigGui.WindowSystem.AddWindow(new MateriaBlacklistWindow());
 
         EzCmd.Add(Command, OnCommand, "Opens the plugin window.", int.MinValue);
         Aliases.Each(a => EzCmd.Add(a, OnCommand, $"{Command} alias"));
@@ -46,46 +62,23 @@ public class YesAlready : IDalamudPlugin
         _ = new EzDtr(() => new SeString(new TextPayload($"{Name}: {(C.Enabled ? (Service.BlockListHandler.Locked ? "Paused" : "On") : "Off")}")), () => { C.Enabled ^= true; C.Save(); });
 
         LoadTerritories();
-        ToggleFeatures(true);
+        FeatureRegistry.Get().EnableAll();
 
         Svc.PluginInterface.UiBuilder.OpenMainUi += EzConfigGui.Toggle;
     }
 
     public static void ToggleFeatures(bool enable)
     {
-        var featureAssembly = Assembly.GetExecutingAssembly();
-
-        foreach (var type in featureAssembly.GetTypes())
-        {
-            if (typeof(BaseFeature).IsAssignableFrom(type) && !type.IsAbstract)
-            {
-                if (Activator.CreateInstance(type) is BaseFeature feature)
-                {
-                    if (enable)
-                        feature.Enable();
-                    else
-                        feature.Disable();
-                }
-            }
-        }
-    }
-
-    public T? GetFeature<T>() where T : BaseFeature
-    {
-        var type = typeof(T);
-
-        if (!typeof(BaseFeature).IsAssignableFrom(type) || type.IsAbstract)
-            return null;
-
-        if (Activator.CreateInstance(type) is T feature)
-            return feature;
-
-        return null;
+        if (enable)
+            FeatureRegistry.Get().EnableAll();
+        else
+            FeatureRegistry.Get().DisableAll();
     }
 
     public void Dispose()
     {
         Svc.PluginInterface.UiBuilder.OpenMainUi -= EzConfigGui.Toggle;
+        clib.CLibMain.Dispose();
         ECommonsMain.Dispose();
     }
 
@@ -192,7 +185,7 @@ public class YesAlready : IDalamudPlugin
             return;
         }
 
-        Configuration.CreateNode<TextEntryNode>(C.RootFolder, createFolder, zoneRestricted ? Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>()!.GetRowOrDefault(Player.Territory.RowId)?.PlaceName.Value.Name.ToString() ?? string.Empty : null, !selectNo);
+        Configuration.CreateNode<TextEntryNode>(C.RootFolder, createFolder, zoneRestricted ? Player.Territory.Value.PlaceName.Value.Name.ToString() : null, !selectNo);
         C.Save();
 
         Svc.Chat.PrintPluginMessage("Added a new text entry.");

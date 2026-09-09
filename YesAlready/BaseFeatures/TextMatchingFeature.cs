@@ -8,15 +8,15 @@ namespace YesAlready.BaseFeatures;
 
 public abstract class TextMatchingFeature : AddonFeature
 {
-    protected override bool IsEnabled() => true;
     protected abstract unsafe string GetSetLastSeenText(AtkUnitBase* atk);
     protected abstract unsafe object? ShouldProceed(string text, AtkUnitBase* atk);
     protected abstract unsafe void Proceed(AtkUnitBase* atk, object? matchingNode = null);
 
-    protected override unsafe void HandleAddonEvent(AddonEvent eventType, AddonArgs addonInfo, AtkUnitBase* atk)
+    protected override unsafe void HandleAddonEvent(AddonEvent eventType, AddonArgs addonInfo)
     {
         if (!P.Active) return;
 
+        var atk = addonInfo.GetAddon<AtkUnitBase>();
         if (eventType is AddonEvent.PreFinalize && addonInfo.AddonName is "SelectString" or "SelectIconString")
         {
             SetEntry();
@@ -45,6 +45,10 @@ public abstract class TextMatchingFeature : AddonFeature
     protected bool EntryMatchesText(string pattern, string text, bool isRegex)
     {
         if (string.IsNullOrEmpty(pattern)) return false;
+
+        pattern = pattern.NormalizeForMatch();
+        text = text.NormalizeForMatch();
+
         if (isRegex)
         {
             try
@@ -73,6 +77,9 @@ public abstract class TextMatchingFeature : AddonFeature
 
     protected int? GetMatchingIndex(string pattern, string text, bool isRegex)
     {
+        pattern = pattern.NormalizeForMatch();
+        text = text.NormalizeForMatch();
+
         if (isRegex)
         {
             try
@@ -134,10 +141,8 @@ public abstract class TextMatchingFeature : AddonFeature
     {
         if (node is IZoneRestrictedNode { ZoneRestricted: true } zoneNode)
         {
-            var ttRow = Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>()!.GetRowOrDefault(Player.Territory.RowId);
-            if (ttRow is { } tt && !tt.PlaceName.Value.Name.IsEmpty)
+            if (Player.Territory is { ValueNullable.PlaceName.ValueNullable.Name: { IsEmpty: false } name })
             {
-                var name = tt.PlaceName.Value.Name;
                 if (!EntryMatchesText(zoneNode.ZoneText, name.ToString(), zoneNode.ZoneIsRegex))
                 {
                     Log($"Zone restriction not met: {name} does not match {zoneNode.ZoneText}");

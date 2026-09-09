@@ -3,21 +3,38 @@ using ECommons.EzHookManager;
 
 namespace YesAlready.Features;
 
+// porting-note(api13): upstream drives this entirely through AgentInclusionShop (shop id,
+// category count, SelectCategory/SelectSubCategory). FFXIVClientStructs 6966 has no
+// AgentInclusionShop at all (Cecil-verified), so the TC body keeps the pre-agent approach that
+// works today: fire the same UI callbacks the game fires (12 = category, 13 = subcategory) and
+// learn the values back out of the agent's ReceiveEvent via an ECommons hook.
+//
+// Consequence, stated plainly: without the agent there is no shop id to key on, so this
+// remembers ONE panel globally rather than one per scrip-exchange shop. That is exactly the
+// behaviour the TC build has shipped all along; it is stored in upstream's new
+// Configuration.InclusionShopSaves list under the reserved ShopId 0 so the config shape stays
+// upstream's and no TC-only field is introduced.
 [AddonFeature(AddonEvent.PostSetup)]
+[Bother(nameof(Configuration.InclusionShopRememberEnabled), BotherCategory.Shops, "Remember the last panel visited on the scrip exchange window.")]
 internal class InclusionShop : AddonFeature
 {
-    protected override bool IsEnabled() => C.InclusionShopRememberEnabled;
+    /// <summary>Reserved shop id for the single global memory this api13 build can maintain.</summary>
+    private const uint GlobalShopId = 0;
 
-    protected override unsafe void HandleAddonEvent(AddonEvent eventType, AddonArgs addonInfo, AtkUnitBase* atk)
+    protected override unsafe void HandleAddonEvent(AddonEvent eventType, AddonArgs addonInfo)
     {
+        var atk = (AtkUnitBase*)addonInfo.Addon.Address;
         if (!GenericHelpers.IsAddonReady(atk)) return;
 
-        PluginLog.Debug($"Firing 12,{C.InclusionShopRememberCategory}");
-        using var categoryValues = new AtkValueArray(12, C.InclusionShopRememberCategory);
+        if (!TryGetRemembered(out var category, out var subCategory))
+            return;
+
+        Log($"Firing 12,{category}");
+        using var categoryValues = new AtkValueArray(12, category);
         atk->FireCallback(2, categoryValues);
 
-        PluginLog.Debug($"Firing 13,{C.InclusionShopRememberSubcategory}");
-        using var subcategoryValues = new AtkValueArray(13, C.InclusionShopRememberSubcategory);
+        Log($"Firing 13,{subCategory}");
+        using var subcategoryValues = new AtkValueArray(13, subCategory);
         atk->FireCallback(2, subcategoryValues);
     }
 
@@ -43,27 +60,51 @@ internal class InclusionShop : AddonFeature
 
         var val0 = atkValue0.Int;
         if (val0 == 12)
-        {
-            var val1 = values[1].UInt;
-            if (val1 != C.InclusionShopRememberCategory)
-            {
-                PluginLog.Debug($"Remembring InclusionShop category: {val1}");
-                C.InclusionShopRememberCategory = val1;
-                C.InclusionShopRememberSubcategory = 0;
-                C.Save();
-            }
-        }
+            Remember(category: (byte)values[1].UInt, subCategory: 0);
         else if (val0 == 13)
         {
-            var val1 = values[1].UInt;
-            if (val1 != C.InclusionShopRememberSubcategory)
-            {
-                PluginLog.Debug($"Remembring InclusionShop subcategory: {val1}");
-                C.InclusionShopRememberSubcategory = val1;
-                C.Save();
-            }
+            TryGetRemembered(out var category, out _);
+            Remember(category, (byte)values[1].UInt);
         }
 
         return Original();
+    }
+
+    private static void Remember(byte category, byte subCategory)
+    {
+        var saves = C.InclusionShopSaves;
+        var index = saves.FindIndex(m => m.ShopId == GlobalShopId);
+        if (index >= 0 && saves[index].Category == category && saves[index].SubCategory == subCategory)
+            return;
+
+        PluginLog.Debug($"Remembering InclusionShop panel: category={category}, subcategory={subCategory}");
+        var memory = new Configuration.InclusionShopSave
+        {
+            ShopId = GlobalShopId,
+            Category = category,
+            SubCategory = subCategory,
+        };
+
+        if (index >= 0)
+            saves[index] = memory;
+        else
+            saves.Add(memory);
+
+        C.Save();
+    }
+
+    private static bool TryGetRemembered(out byte category, out byte subCategory)
+    {
+        category = 0;
+        subCategory = 0;
+
+        var index = C.InclusionShopSaves.FindIndex(m => m.ShopId == GlobalShopId);
+        if (index < 0)
+            return false;
+
+        var memory = C.InclusionShopSaves[index];
+        category = memory.Category;
+        subCategory = memory.SubCategory;
+        return true;
     }
 }

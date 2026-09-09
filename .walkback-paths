@@ -10,3 +10,10 @@
 # refresh (fail-loud > the prior silent reset), and the operator merges them by hand. Replaces the
 # recurring manual re-apply of commit ad5ecef5. See memory project_lilasrepo_version_pins.
 YesAlready/YesAlready.csproj
+
+# Pinned 2026-09-07 (walk-back anchor retired; upstream HEAD adopted). Upstream consumes
+# croizat.clib as a net10-only NuGet package, so the TC tree vendors the same net9-retargeted
+# clib source AutoHook does, plus the global.json that selects the SDK-10 compiler for its
+# C# 14 `extension` blocks. Neither exists upstream, so a refresh must not touch them.
+clib/*
+global.json

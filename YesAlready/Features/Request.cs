@@ -1,4 +1,4 @@
-﻿using FFXIVClientStructs.FFXIV.Client.Game.UI;
+using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.Interop;
@@ -6,16 +6,20 @@ using System;
 
 namespace YesAlready.Features;
 
+// porting-note(api13): TC body kept. Upstream HEAD rewrote this feature onto
+// FFXIVClientStructs types the api13 reference set (CS 6966) does not carry; the shape
+// below is upstream's (two-argument HandleAddonEvent + [Bother] attributes), only the
+// value source stays TC's. See SESSION_LOG.md 2026-09-07.
 [AddonFeature(AddonEvent.PostSetup)]
+[Bother(nameof(Configuration.RequestFill), BotherCategory.Other, "Automatically fill requested items.")]
 internal unsafe class Request : AddonFeature
 {
     private static readonly delegate* unmanaged<NpcTrade*, byte> CanSatisfyRequests = (delegate* unmanaged<NpcTrade*, byte>)Svc.SigScanner.ScanText("0F B6 91 ?? ?? ?? ?? C6 81 ?? ?? ?? ?? ?? 48 83 C1 08");
     private static readonly delegate* unmanaged<AgentNpcTrade*, ushort, uint, uint, void> SelectTurnInSlot = (delegate* unmanaged<AgentNpcTrade*, ushort, uint, uint, void>)Svc.SigScanner.ScanText("44 89 44 24 ?? 53 41 54 41 56");
 
-    protected override bool IsEnabled() => C.RequestFill;
-
-    protected override void HandleAddonEvent(AddonEvent eventType, AddonArgs addonInfo, AtkUnitBase* atk)
+    protected override void HandleAddonEvent(AddonEvent eventType, AddonArgs addonInfo)
     {
+        var atk = (AtkUnitBase*)addonInfo.Addon.Address;
         var npcTrade = &UIState.Instance()->NpcTrade;
         var agent = AgentNpcTrade.Instance();
         if (agent == null || !agent->IsAgentActive())

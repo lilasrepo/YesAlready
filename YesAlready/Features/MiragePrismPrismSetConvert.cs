@@ -1,17 +1,27 @@
-﻿using ECommons.UIHelpers;
+using ECommons.UIHelpers;
+using ECommons.UIHelpers.AddonMasterImplementations;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace YesAlready.Features;
 
+// porting-note(api13): upstream reads AddonMiragePrismPrismSetConvert->TypedAtkValues.
+// FFXIVClientStructs 6966 has no AddonMiragePrismPrismSetConvert (Cecil-verified: only
+// AgentMiragePrismPrismSetConvert exists), so the TC body keeps the AtkReader below, which
+// reads the same AtkValues by index. Upstream's [Bother] attributes and the two-argument
+// HandleAddonEvent signature are adopted; the item-flag enum stays inside the reader.
 [AddonFeature(AddonEvent.PostRefresh)]
+[Bother(nameof(Configuration.MiragePrismPrismSetConvert), BotherCategory.Glamour, "Automatically store glamours. Only activates if you have all pieces.")]
+[Bother(nameof(Configuration.AllowPartialFilling), BotherCategory.Glamour, "Automatically store glamours regardless of having all the pieces.",
+    label: "Allow partial fills",
+    ContributesToEnable = false,
+    RequiresEnabledProperty = nameof(Configuration.MiragePrismPrismSetConvert))]
 public class MiragePrismPrismSetConvert : AddonFeature
 {
-    protected override bool IsEnabled() => C.MiragePrismPrismSetConvert;
-
-    protected override unsafe void HandleAddonEvent(AddonEvent eventType, AddonArgs addonInfo, AtkUnitBase* atk)
+    protected override unsafe void HandleAddonEvent(AddonEvent eventType, AddonArgs addonInfo)
     {
+        var atk = (AtkUnitBase*)addonInfo.Addon.Address;
         if (!GenericHelpers.IsAddonReady(atk)) return;
 
         if (GenericHelpers.TryGetAddonMaster<CustomAddonMaster.MiragePrismPrismSetConvert>(out var am))
