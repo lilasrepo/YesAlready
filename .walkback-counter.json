@@ -1,7 +1,10 @@
 {
   "counts": {
     "YesAlready/Features/InputNumeric.cs": 1,
-    "YesAlready/Features/SelectYesNo.cs": 1
+    "YesAlready/Features/ItemInspectionResult.cs": 1,
+    "YesAlready/Features/RetainerTaskResult.cs": 1,
+    "YesAlready/Features/SalvageResult.cs": 1,
+    "YesAlready/packages.lock.json": 1
   },
   "schema_version": 1
 }

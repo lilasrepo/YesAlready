@@ -17,3 +17,5 @@ YesAlready/YesAlready.csproj
 # C# 14 `extension` blocks. Neither exists upstream, so a refresh must not touch them.
 clib/*
 global.json
+# Auto-promoted by plugin_update on 2026-09-19
+YesAlready/Features/SelectYesNo.cs

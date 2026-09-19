@@ -10,6 +10,11 @@ internal class GuildLeveDifficulty : AddonFeature
 {
     protected override unsafe void HandleAddonEvent(AddonEvent eventType, AddonArgs addonInfo)
     {
+        // RUNTIME-VERIFY(2026-09-19): upstream fixed its own body MinValue -> MaxValue at cfa47060
+        // (the [Bother] text has always promised "highest difficulty"). Its DifficultySlider path is
+        // unavailable here -- AddonGuildLeveDifficulty/DifficultySlider are both absent from CS 6966 --
+        // so this keeps firing AtkValues[1], which has NOT been checked against min-vs-max on TC 7.20.
+        // If leves start at the lowest difficulty, this index is the one to re-measure.
         var atk = (AtkUnitBase*)addonInfo.Addon.Address;
         Callback.Fire(atk, true, 0, atk->AtkValues[1].Int);
     }

@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 
 namespace YesAlready.Features;
 
@@ -46,6 +46,17 @@ internal class SelectString : TextMatchingFeature
     protected override unsafe void Proceed(AtkUnitBase* atk, object? matchingNode)
     {
         if (matchingNode is not int index) return;
-        AddonSelectString.Select(index);
+        // porting-note(api13) MUST RE-APPLY: upstream calls clib's AddonSelectString.Select(index),
+        // which re-fetches the addon by name and gates on FFXIVClientStructs' AtkUnitBase.IsReady --
+        // implemented as (Flags1A1 & 1) != 0, a hardcoded struct flag at offset 0x1A1. On TC 7.20 that
+        // bit is still 0 at PostSetup, so Select() returns without firing anything: the match is found
+        // and logged as "Proceeding", but the menu never advances -- no exception, no log line
+        // (observed 2026-09-10). ECommons' IsAddonReady, which TextMatchingFeature already gated on
+        // above, passes at that point because it checks IsVisible / LoadedState / IsFullyLoaded()
+        // instead. Fire on the pointer we were handed -- same callback shape the working 1.15.2.7
+        // build sent via AddonMaster.SelectString.Entry.Select(), and what SelectIconString does.
+        // 2026-09-19: upstream converged on this exact line at cfa47060, so the two sides now agree;
+        // the GATE row stays because a future upstream swap back to clib would be silent again.
+        Callback.Fire(atk, true, index);
     }
 }
