@@ -32,16 +32,36 @@ public class MiragePrismPrismSetConvert : AddonFeature
                 return;
             }
 
-            if (am.Items.Any(i => i.Flag is CustomAddonMaster.ReaderMiragePrismPrismSetConvert.ItemFlag.Missing) && !C.AllowPartialFilling) return;
-            foreach (var (item, i) in am.Items.WithIndex())
+            // porting-note: upstream #161 (4904e89) semantics on the TC reader -- skip while a
+            // previous PostRefresh is still handing items over, treat AlreadyInOutfit as filled,
+            // and only press Store once every slot is filled and the button is enabled.
+            var items = am.Items;
+            if (items.Any(i => i.Flag is CustomAddonMaster.ReaderMiragePrismPrismSetConvert.ItemFlag.Missing) && !C.AllowPartialFilling) return;
+
+            var toFill = Enumerable.Range(0, items.Length)
+                .Where(i => items[i].Flag is CustomAddonMaster.ReaderMiragePrismPrismSetConvert.ItemFlag.Unfilled)
+                .ToArray();
+            if (toFill.Length == 0 && items.Any(i => i.Flag is CustomAddonMaster.ReaderMiragePrismPrismSetConvert.ItemFlag.Missing))
+                return;
+            if (toFill.Length == 0 && items.None(i => i.Flag is CustomAddonMaster.ReaderMiragePrismPrismSetConvert.ItemFlag.Filled or CustomAddonMaster.ReaderMiragePrismPrismSetConvert.ItemFlag.AlreadyInOutfit))
+                return;
+
+            if (Service.TaskManager.IsBusy) return;
+
+            foreach (var s in toFill)
             {
-                if (item.Flag is not CustomAddonMaster.ReaderMiragePrismPrismSetConvert.ItemFlag.Unfilled)
-                    continue;
-                var s = i;
                 Service.TaskManager.Enqueue(() => am.TryHandOver(s), $"HandInSlot{s}");
-                Service.TaskManager.Enqueue(() => item.Flag is CustomAddonMaster.ReaderMiragePrismPrismSetConvert.ItemFlag.Filled);
+                Service.TaskManager.Enqueue(() => am.SlotsFilled.Contains(s));
             }
-            Service.TaskManager.Enqueue(am.StoreAsGlamour);
+            Service.TaskManager.Enqueue(() =>
+            {
+                if (am.Items.Any(i => i.Flag is CustomAddonMaster.ReaderMiragePrismPrismSetConvert.ItemFlag.Unfilled))
+                    return false; // more slots to fill
+                var btn = am.StoreAsGlamourButton;
+                if (btn == null || !btn->IsEnabled) return false;
+                am.StoreAsGlamour();
+                return true;
+            });
         }
     }
 
