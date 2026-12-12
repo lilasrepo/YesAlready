@@ -19,3 +19,5 @@ clib/*
 global.json
 # Auto-promoted by plugin_update on 2026-09-19
 YesAlready/Features/SelectYesNo.cs
+# Auto-promoted by plugin_update on 2026-10-18
+YesAlready/Features/JournalAccept.cs

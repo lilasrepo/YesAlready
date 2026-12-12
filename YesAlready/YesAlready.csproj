@@ -10,18 +10,18 @@
 
 	<PropertyGroup>
 		<Authors>daemitus, croizat</Authors>
-		<Version>1.15.4.0</Version>
+		<Version>1.15.4.2</Version>
 		<LangVersion>preview</LangVersion>
 	</PropertyGroup>
   <PropertyGroup>
-    <DalamudLibPath>$(MSBuildThisFileDirectory)..\..\..\TC_ok\_dalamud_api13\</DalamudLibPath>
+    <DalamudLibPath>$(MSBuildThisFileDirectory)..\..\..\ref\_dalamud_api13\</DalamudLibPath>
   </PropertyGroup>
 
 	<ItemGroup>
 	  <ProjectReference Include="..\ECommons\ECommons\ECommons.csproj" />
 	  <!-- porting-note(api13): croizat.clib publishes lib/net10.0-windows7.0 ONLY on nuget.org, so a
 	       net9 project cannot reference the package. The tree vendors a net9-retargeted copy under
-	       clib/ (shared with TC_forward/AutoHook) and a root global.json selects the SDK-10 compiler
+	       clib/ (shared with TC/AutoHook) and a root global.json selects the SDK-10 compiler
 	       for its C# 14 `extension` blocks; the TFM stays net9.0-windows. -->
 	  <ProjectReference Include="..\clib\clib.csproj" />
 	</ItemGroup>

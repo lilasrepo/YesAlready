@@ -9,8 +9,14 @@ namespace YesAlready.Features;
 [AddonFeature(AddonEvent.PostSetup)]
 [AddonFeature(AddonEvent.PostUpdate)]
 [Bother(nameof(Configuration.KupoOfFortune), BotherCategory.Minigames, "Automatically select a kupo of fortune reward. This will instantly complete a single kupo ticket but is unable to continue to the next automatically.")]
-internal class HWDLottery : AddonFeature
+public class HWDLottery : AddonFeature
 {
+    public enum Side
+    {
+        Left,
+        Right,
+    }
+
     protected override unsafe void HandleAddonEvent(AddonEvent eventType, AddonArgs addonInfo)
     {
         var atk = (AtkUnitBase*)addonInfo.Addon.Address;

@@ -18,6 +18,8 @@ public partial class Configuration() : IPluginConfiguration
     public VirtualKey ForcedTalkKey { get; set; } = VirtualKey.NO_KEY;
     public VirtualKey DisableKey { get; set; } = VirtualKey.NO_KEY;
     public bool SeparateForcedKeys { get; set; } = false;
+    public bool ShowBotherBadges { get; set; } = true;
+    public bool HideBadgeWhenBotherEnabled { get; set; } = true;
     public TextFolderNode RootFolder { get; private set; } = new TextFolderNode { Name = "/" };
     public TextFolderNode OkRootFolder { get; private set; } = new TextFolderNode { Name = "/" };
     public TextFolderNode ListRootFolder { get; private set; } = new TextFolderNode { Name = "/" };
@@ -64,12 +66,14 @@ public partial class Configuration() : IPluginConfiguration
     public bool PartyFinderJoinConfirm { get; set; } = false;
     public bool GimmickYesNo { get; set; } = false;
     public bool AutoCollectable { get; set; } = false;
+    public bool DontAcceptTeleportsIfSRankUp { get; set; } = false;
     public bool LotteryWeeklyInput { get; set; } = false;
     public bool TradeMultiple { get; set; } = false;
     public TradeMultipleMode TransmuteMode { get; set; } = TradeMultipleMode.AllDifferent;
     public bool TradeMultipleRequireUnique { get; set; } = false;
     public List<uint> TradeMultipleBlacklistItemIds { get; set; } = [];
     public bool KupoOfFortune { get; set; } = false;
+    public Features.HWDLottery.Side KupoOfFortuneSide { get; set; } = Features.HWDLottery.Side.Right;
     public bool CustomDeliveries { get; set; } = false;
     public bool MKSRecordQuit { get; set; } = false;
     public bool FrontlineRecordQuit { get; set; } = false;
@@ -88,6 +92,14 @@ public partial class Configuration() : IPluginConfiguration
     public bool AllowPartialFilling { get; set; } = true;
     public bool SelectStringAutoAcceptQuests { get; set; } = false;
     public bool RequestFill { get; set; } = false;
+    public bool HousingGardeningAutoSelect { get; set; } = false;
+    public uint HousingGardeningSoil { get; set; } = 0;
+    public uint HousingGardeningSeed { get; set; } = 0;
+    public uint HousingGardeningFertilizer { get; set; } = 0;
+    public bool HousingGardeningUseFertilizer { get; set; } = true;
+    public bool HousingGardeningFallback { get; set; } = true;
+    public bool HousingGardeningConfirm { get; set; } = false;
+    public bool HousingGardeningOnlyInventory { get; set; } = true;
 
     public List<CustomBother> CustomCallbacks { get; set; } = [];
 
