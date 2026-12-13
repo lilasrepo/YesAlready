@@ -21,14 +21,14 @@ internal class ConditionsListWindow : Window
     {
         using var _ = ImRaii.PushColor(ImGuiCol.ResizeGrip, 0);
 
-        ImGui.Text($"Current Conditions: {string.Join(", ", Svc.Condition.AsReadOnlySet().Where(x => Svc.Condition[x]).Select(flag => flag.ToString()).ToList())}");
+        ImGui.Text(TcLoc.T($"Current Conditions: {string.Join(", ", Svc.Condition.AsReadOnlySet().Where(x => Svc.Condition[x]).Select(flag => flag.ToString()).ToList())}"));
 
         ImGui.Columns(2);
 
-        ImGui.Text("ID");
+        ImGui.Text(TcLoc.T("ID"));
         ImGui.NextColumn();
 
-        ImGui.Text("Name");
+        ImGui.Text(TcLoc.T("Name"));
         ImGui.NextColumn();
 
         ImGui.Separator();

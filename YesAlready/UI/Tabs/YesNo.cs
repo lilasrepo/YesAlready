@@ -20,7 +20,7 @@ public class YesNo
         var newStyle = new Vector2(style.ItemSpacing.X / 2, style.ItemSpacing.Y);
         using var _ = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, newStyle);
 
-        if (ImGuiX.IconButton(FontAwesomeIcon.Plus, "Add new entry"))
+        if (ImGuiX.IconButton(FontAwesomeIcon.Plus, TcLoc.T("Add new entry")))
         {
             var newNode = new TextEntryNode { Enabled = false, Text = "Your text goes here" };
             RootFolder.Children.Add(newNode);
@@ -28,7 +28,7 @@ public class YesNo
         }
 
         ImGui.SameLine();
-        if (ImGuiX.IconButton(FontAwesomeIcon.SearchPlus, "Add last seen as new entry"))
+        if (ImGuiX.IconButton(FontAwesomeIcon.SearchPlus, TcLoc.T("Add last seen as new entry")))
         {
             var io = ImGui.GetIO();
             var zoneRestricted = io.KeyCtrl;
@@ -40,7 +40,7 @@ public class YesNo
         }
 
         ImGui.SameLine();
-        if (ImGuiX.IconButton(FontAwesomeIcon.FolderPlus, "Add folder"))
+        if (ImGuiX.IconButton(FontAwesomeIcon.FolderPlus, TcLoc.T("Add folder")))
         {
             var newNode = new TextFolderNode { Name = "Untitled folder" };
             RootFolder.Children.Add(newNode);
@@ -48,27 +48,27 @@ public class YesNo
         }
 
         var sb = new StringBuilder();
-        sb.AppendLine("Enter into the input all or part of the text inside a dialog.");
-        sb.AppendLine("For example: \"Teleport to \" for the teleport dialog.");
+        sb.AppendLine(TcLoc.T("Enter into the input all or part of the text inside a dialog."));
+        sb.AppendLine(TcLoc.T("For example: \"Teleport to \" for the teleport dialog."));
         sb.AppendLine();
-        sb.AppendLine("Alternatively, wrap your text in forward slashes to use as a regex.");
-        sb.AppendLine("As such: \"/Teleport to .*? for \\d+(,\\d+)? gil\\?/\"");
-        sb.AppendLine("Or simpler: \"/Teleport to .*?/\" (and hope it doesn't match something unexpected)");
+        sb.AppendLine(TcLoc.T("Alternatively, wrap your text in forward slashes to use as a regex."));
+        sb.AppendLine(TcLoc.T("As such: \"/Teleport to .*? for \\d+(,\\d+)? gil\\?/\""));
+        sb.AppendLine(TcLoc.T("Or simpler: \"/Teleport to .*?/\" (and hope it doesn't match something unexpected)"));
         sb.AppendLine();
-        sb.AppendLine("If it matches, the yes button (and checkbox if present) will be clicked.");
+        sb.AppendLine(TcLoc.T("If it matches, the yes button (and checkbox if present) will be clicked."));
         sb.AppendLine();
-        sb.AppendLine("Right click a line to view options.");
-        sb.AppendLine("Double click an entry for quick enable/disable.");
-        sb.AppendLine("Ctrl-Shift right click a line to delete it and any children.");
+        sb.AppendLine(TcLoc.T("Right click a line to view options."));
+        sb.AppendLine(TcLoc.T("Double click an entry for quick enable/disable."));
+        sb.AppendLine(TcLoc.T("Ctrl-Shift right click a line to delete it and any children."));
         sb.AppendLine();
-        sb.AppendLine("\"Add last seen as new entry\" button modifiers:");
-        sb.AppendLine("   Shift-Click to add to a new or first existing folder with the current zone name, restricted to that zone.");
-        sb.AppendLine("   Ctrl-Click to create a entry restricted to the current zone, without a named folder.");
-        sb.AppendLine("   Alt-Click to create a \"Select No\" entry instead of \"Select Yes\"");
-        sb.AppendLine("   Alt-Click can be combined with Shift/Ctrl-Click.");
+        sb.AppendLine(TcLoc.T("\"Add last seen as new entry\" button modifiers:"));
+        sb.AppendLine(TcLoc.T("   Shift-Click to add to a new or first existing folder with the current zone name, restricted to that zone."));
+        sb.AppendLine(TcLoc.T("   Ctrl-Click to create a entry restricted to the current zone, without a named folder."));
+        sb.AppendLine(TcLoc.T("   Alt-Click to create a \"Select No\" entry instead of \"Select Yes\""));
+        sb.AppendLine(TcLoc.T("   Alt-Click can be combined with Shift/Ctrl-Click."));
         sb.AppendLine();
-        sb.AppendLine("Currently supported text addons:");
-        sb.AppendLine("  - SelectYesNo");
+        sb.AppendLine(TcLoc.T("Currently supported text addons:"));
+        sb.AppendLine(TcLoc.T("  - SelectYesNo"));
 
         ImGui.SameLine();
         ImGuiX.IconButton(FontAwesomeIcon.QuestionCircle, sb.ToString());
@@ -86,36 +86,36 @@ public class YesNo
         if (popup.Success)
         {
             var gimmickConfirm = C.GimmickYesNo;
-            if (ImGui.Checkbox("Auto GimmickYesNo", ref gimmickConfirm))
+            if (ImGui.Checkbox(TcLoc.L("Auto GimmickYesNo"), ref gimmickConfirm))
             {
                 C.GimmickYesNo = gimmickConfirm;
                 C.Save();
             }
-            ImGuiX.IndentedTextColored("Automatically confirm any Yesno dialogs that are part of the GimmickYesNo sheet.\nThese are mostly the dungeon Yesnos like \"Unlock this door?\" or \"Pickup this item?\"", wrapped: false);
+            ImGuiX.IndentedTextColored(TcLoc.T("Automatically confirm any Yesno dialogs that are part of the GimmickYesNo sheet.\nThese are mostly the dungeon Yesnos like \"Unlock this door?\" or \"Pickup this item?\""), wrapped: false);
 
             var pfConfirm = C.PartyFinderJoinConfirm;
-            if (ImGui.Checkbox("LookingForGroup x SelectYesno", ref pfConfirm))
+            if (ImGui.Checkbox(TcLoc.L("LookingForGroup x SelectYesno"), ref pfConfirm))
             {
                 C.PartyFinderJoinConfirm = pfConfirm;
                 C.Save();
             }
-            ImGuiX.IndentedTextColored("Automatically confirm when joining a party finder group.", wrapped: false);
+            ImGuiX.IndentedTextColored(TcLoc.T("Automatically confirm when joining a party finder group."), wrapped: false);
 
             var autoCollect = C.AutoCollectable;
-            if (ImGui.Checkbox("Auto Collectables", ref autoCollect))
+            if (ImGui.Checkbox(TcLoc.L("Auto Collectables"), ref autoCollect))
             {
                 C.AutoCollectable = autoCollect;
                 C.Save();
             }
-            ImGuiX.IndentedTextColored("Automatically accept collectables that are worth turning in and decline insufficient ones.", wrapped: false);
+            ImGuiX.IndentedTextColored(TcLoc.T("Automatically accept collectables that are worth turning in and decline insufficient ones."), wrapped: false);
 
             var dontAcceptIfSRank = C.DontAcceptTeleportsIfSRankUp;
-            if (ImGui.Checkbox("Decline S-Rank Teleports", ref dontAcceptIfSRank))
+            if (ImGui.Checkbox(TcLoc.L("Decline S-Rank Teleports"), ref dontAcceptIfSRank))
             {
                 C.DontAcceptTeleportsIfSRankUp = dontAcceptIfSRank;
                 C.Save();
             }
-            ImGuiX.IndentedTextColored("If an s-rank is in the zone, decline teleport offers.", wrapped: false);
+            ImGuiX.IndentedTextColored(TcLoc.T("If an s-rank is in the zone, decline teleport offers."), wrapped: false);
         }
     }
 
@@ -138,11 +138,11 @@ public class YesNo
             ImGui.PopStyleColor();
 
         if (!validRegex && !validZone)
-            ImGuiX.TextTooltip("Invalid Text and Zone Regex");
+            ImGuiX.TextTooltip(TcLoc.T("Invalid Text and Zone Regex"));
         else if (!validRegex)
-            ImGuiX.TextTooltip("Invalid Text Regex");
+            ImGuiX.TextTooltip(TcLoc.T("Invalid Text Regex"));
         else if (!validZone)
-            ImGuiX.TextTooltip("Invalid Zone Regex");
+            ImGuiX.TextTooltip(TcLoc.T("Invalid Zone Regex"));
 
         if (ImGui.IsItemHovered())
         {
@@ -181,7 +181,7 @@ public class YesNo
         using var _ = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, spacing);
 
         var enabled = textNode.Enabled;
-        if (ImGui.Checkbox("Enabled", ref enabled))
+        if (ImGui.Checkbox(TcLoc.L("Enabled"), ref enabled))
         {
             textNode.Enabled = enabled;
             C.Save();
@@ -199,7 +199,7 @@ public class YesNo
         var trashAltWidth = ImGuiX.GetIconButtonWidth(FontAwesomeIcon.TrashAlt);
 
         ImGui.SameLine(ImGui.GetContentRegionMax().X - trashAltWidth);
-        if (ImGuiX.IconButton(FontAwesomeIcon.TrashAlt, "Delete"))
+        if (ImGuiX.IconButton(FontAwesomeIcon.TrashAlt, TcLoc.T("Delete")))
         {
             if (C.TryFindParent(textNode, out var parentNode))
             {
@@ -216,7 +216,7 @@ public class YesNo
         }
 
         var zoneRestricted = textNode.ZoneRestricted;
-        if (ImGui.Checkbox("Zone Restricted", ref zoneRestricted))
+        if (ImGui.Checkbox(TcLoc.L("Zone Restricted"), ref zoneRestricted))
         {
             textNode.ZoneRestricted = zoneRestricted;
             C.Save();
@@ -226,11 +226,11 @@ public class YesNo
         var searchPlusWidth = ImGuiX.GetIconButtonWidth(FontAwesomeIcon.SearchPlus);
 
         ImGui.SameLine(ImGui.GetContentRegionMax().X - searchWidth);
-        if (ImGuiX.IconButton(FontAwesomeIcon.Search, "Zone List"))
+        if (ImGuiX.IconButton(FontAwesomeIcon.Search, TcLoc.T("Zone List")))
             EzConfigGui.GetWindow<ZoneListWindow>()?.Toggle();
 
         ImGui.SameLine(ImGui.GetContentRegionMax().X - searchWidth - searchPlusWidth - spacing.X);
-        if (ImGuiX.IconButton(FontAwesomeIcon.SearchPlus, "Fill with current zone"))
+        if (ImGuiX.IconButton(FontAwesomeIcon.SearchPlus, TcLoc.T("Fill with current zone")))
         {
             var currentID = Svc.ClientState.TerritoryType;
             if (P.TerritoryNames.TryGetValue(currentID, out var zoneName))
@@ -253,15 +253,15 @@ public class YesNo
         }
 
         var conditionRestricted = textNode.RequiresPlayerConditions;
-        if (ImGui.Checkbox("Condition Restricted", ref conditionRestricted))
+        if (ImGui.Checkbox(TcLoc.L("Condition Restricted"), ref conditionRestricted))
         {
             textNode.RequiresPlayerConditions = conditionRestricted;
             C.Save();
         }
-        ImGuiComponents.HelpMarker($"Conditions can either be their name (case sensitive) or ID. They must be comma separated if there are multiple. Condition restricted only allows the match to go through if all conditions are met. If you would like to invert a condition, put a \"!\" in front of it.");
+        ImGuiComponents.HelpMarker(TcLoc.T($"Conditions can either be their name (case sensitive) or ID. They must be comma separated if there are multiple. Condition restricted only allows the match to go through if all conditions are met. If you would like to invert a condition, put a \"!\" in front of it."));
 
         ImGui.SameLine(ImGui.GetContentRegionMax().X - searchWidth);
-        if (ImGuiX.IconButton(FontAwesomeIcon.Search, "Conditions List"))
+        if (ImGuiX.IconButton(FontAwesomeIcon.Search, TcLoc.T("Conditions List")))
             EzConfigGui.GetWindow<ConditionsListWindow>()?.Toggle();
 
         var playerConditions = textNode.PlayerConditions;
@@ -274,13 +274,13 @@ public class YesNo
         ImGui.NewLine();
 
         var conditional = textNode.IsConditional;
-        if (ImGui.Checkbox("Is Conditional", ref conditional))
+        if (ImGui.Checkbox(TcLoc.L("Is Conditional"), ref conditional))
         {
             textNode.IsConditional = conditional;
             C.Save();
         }
 
-        ImGui.Text("Currently only supports number extraction");
+        ImGui.Text(TcLoc.T("Currently only supports number extraction"));
 
         var conditionalText = textNode.ConditionalNumberTemplate;
         if (ImGui.InputText($"##{textNode.Name}-conditionalText", ref conditionalText, 10_000, ImGuiInputTextFlags.AutoSelectAll | ImGuiInputTextFlags.EnterReturnsTrue))

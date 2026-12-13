@@ -20,16 +20,16 @@ internal class ZoneListWindow : Window
     {
         using var _ = ImRaii.PushColor(ImGuiCol.ResizeGrip, 0);
 
-        ImGui.Text($"Current ID: {Svc.ClientState.TerritoryType}");
+        ImGui.Text(TcLoc.T($"Current ID: {Svc.ClientState.TerritoryType}"));
 
-        ImGui.Checkbox("Sort by Name", ref sortZoneByName);
+        ImGui.Checkbox(TcLoc.L("Sort by Name"), ref sortZoneByName);
 
         ImGui.Columns(2);
 
-        ImGui.Text("ID");
+        ImGui.Text(TcLoc.T("ID"));
         ImGui.NextColumn();
 
-        ImGui.Text("Name");
+        ImGui.Text(TcLoc.T("Name"));
         ImGui.NextColumn();
 
         ImGui.Separator();

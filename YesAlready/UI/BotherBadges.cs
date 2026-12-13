@@ -126,17 +126,17 @@ public sealed class BotherBadges : IDisposable
         using var tooltip = ImRaii.Tooltip();
         using var wrap = ImRaii.TextWrapPos(ImGui.GetFontSize() * 22);
 
-        ImGui.TextUnformatted($"{Name} can automate this window");
+        ImGui.TextUnformatted(TcLoc.T($"{Name} can automate this window"));
         if (!P.Active)
-            ImGui.TextColored(ImGuiColors.DalamudRed, "Plugin is currently off or paused");
+            ImGui.TextColored(ImGuiColors.DalamudRed, TcLoc.T("Plugin is currently off or paused"));
 
         foreach (var (_, bother) in window.Bothers.Where(b => b.Bother.ContributesToEnable))
         {
             var on = Bothers.GetConfigBool(bother.ConfigProperty);
-            ImGui.TextColored(on ? ImGuiColors.HealerGreen : ImGuiColors.DalamudGrey, $"[{(on ? "On" : "Off")}] {bother.Description}");
+            ImGui.TextColored(on ? ImGuiColors.HealerGreen : ImGuiColors.DalamudGrey, $"[{(on ? "On" : "Off")}] {TcLoc.T(bother.Description)}");
         }
 
-        ImGui.TextDisabled("Click to configure");
+        ImGui.TextDisabled(TcLoc.T("Click to configure"));
     }
 
     private static void DrawPopup(BadgedWindow window)
@@ -204,7 +204,7 @@ public sealed class BotherBadges : IDisposable
     public static void DrawSettings()
     {
         var show = C.ShowBotherBadges;
-        if (ImGui.Checkbox("Window badges", ref show))
+        if (ImGui.Checkbox(TcLoc.L("Window badges"), ref show))
         {
             C.ShowBotherBadges = show;
             C.Save();
@@ -214,18 +214,18 @@ public sealed class BotherBadges : IDisposable
         ImGui.Dummy(new Vector2(ImGui.GetFrameHeight()));
         DrawIcon(ImGui.GetItemRectMin(), ImGui.GetItemRectSize(), ImGuiHelpers.GlobalScale, dimmed: !C.ShowBotherBadges, strongOutline: false);
 
-        ImGuiX.IndentedTextColored($"Show a {Name} badge on game windows that have a bother. Hover for details, click to configure.");
+        ImGuiX.IndentedTextColored(TcLoc.T($"Show a {Name} badge on game windows that have a bother. Hover for details, click to configure."));
 
         if (!C.ShowBotherBadges)
             return;
 
         using var indent = ImRaii.PushIndent();
         var hideWhenEnabled = C.HideBadgeWhenBotherEnabled;
-        if (ImGui.Checkbox("Hide when already enabled", ref hideWhenEnabled))
+        if (ImGui.Checkbox(TcLoc.L("Hide when already enabled"), ref hideWhenEnabled))
         {
             C.HideBadgeWhenBotherEnabled = hideWhenEnabled;
             C.Save();
         }
-        ImGuiX.IndentedTextColored("Only show the badge on windows where none of its bothers are turned on.");
+        ImGuiX.IndentedTextColored(TcLoc.T("Only show the badge on windows where none of its bothers are turned on."));
     }
 }

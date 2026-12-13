@@ -16,7 +16,7 @@ public static class Custom
         var newStyle = new Vector2(style.ItemSpacing.X / 2, style.ItemSpacing.Y);
         using var _ = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, newStyle);
 
-        if (ImGuiX.IconButton(FontAwesomeIcon.Plus, "Add new entry"))
+        if (ImGuiX.IconButton(FontAwesomeIcon.Plus, TcLoc.T("Add new entry")))
         {
             var newNode = new CustomEntryNode
             {
@@ -30,18 +30,18 @@ public static class Custom
         }
 
         var sb = new StringBuilder();
-        sb.AppendLine("This section allows you to build custom \"Bothers\".");
-        sb.AppendLine("Many bothers are very simple, consisting of a single callback parameter to a given addon when it appears. This is for those types of bothers.");
+        sb.AppendLine(TcLoc.T("This section allows you to build custom \"Bothers\"."));
+        sb.AppendLine(TcLoc.T("Many bothers are very simple, consisting of a single callback parameter to a given addon when it appears. This is for those types of bothers."));
         sb.AppendLine();
-        sb.AppendLine("Callback parameter parsing works the same as in Something Need Doing.");
-        sb.AppendLine("Custom bothers are registered via AddonLifeCycle on the PostSetup event.");
+        sb.AppendLine(TcLoc.T("Callback parameter parsing works the same as in Something Need Doing."));
+        sb.AppendLine(TcLoc.T("Custom bothers are registered via AddonLifeCycle on the PostSetup event."));
         sb.AppendLine();
-        sb.AppendLine("Some bothers may require infeasible parameters, waits, or different AddonEvents. Those can still be requested for the normal bother system.");
+        sb.AppendLine(TcLoc.T("Some bothers may require infeasible parameters, waits, or different AddonEvents. Those can still be requested for the normal bother system."));
         sb.AppendLine();
-        sb.AppendLine("Example:");
-        sb.AppendLine("   AddonName: Character");
-        sb.AppendLine("   Parameters: -1");
-        sb.AppendLine("   Effect: When opening the Character addon, it will instantly be closed. Probably not useful.");
+        sb.AppendLine(TcLoc.T("Example:"));
+        sb.AppendLine(TcLoc.T("   AddonName: Character"));
+        sb.AppendLine(TcLoc.T("   Parameters: -1"));
+        sb.AppendLine(TcLoc.T("   Effect: When opening the Character addon, it will instantly be closed. Probably not useful."));
 
         ImGui.SameLine();
         ImGuiX.IconButton(FontAwesomeIcon.QuestionCircle, sb.ToString());
@@ -52,7 +52,7 @@ public static class Custom
     {
         using var _ = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, spacing);
         var enabled = node.Enabled;
-        if (ImGui.Checkbox("Enabled", ref enabled))
+        if (ImGui.Checkbox(TcLoc.L("Enabled"), ref enabled))
         {
             node.Enabled = enabled;
             C.Save();
@@ -62,7 +62,7 @@ public static class Custom
         var trashAltWidth = ImGuiX.GetIconButtonWidth(FontAwesomeIcon.TrashAlt);
 
         ImGui.SameLine(ImGui.GetContentRegionMax().X - trashAltWidth);
-        if (ImGuiX.IconButton(FontAwesomeIcon.TrashAlt, "Delete"))
+        if (ImGuiX.IconButton(FontAwesomeIcon.TrashAlt, TcLoc.T("Delete")))
         {
             if (C.TryFindParent(node, out var parentNode))
             {
@@ -72,7 +72,7 @@ public static class Custom
             }
         }
 
-        ImGui.Text("Note:");
+        ImGui.Text(TcLoc.T("Note:"));
         var noteText = node.Text;
         if (ImGui.InputText($"##{node.Name}-{nameof(noteText)}", ref noteText, 10_000, ImGuiInputTextFlags.AutoSelectAll | ImGuiInputTextFlags.EnterReturnsTrue))
         {
@@ -80,9 +80,9 @@ public static class Custom
             C.Save();
         }
         ImGui.SameLine();
-        ImGuiComponents.HelpMarker("This is not used for anything, it's just a note to help remember what this bother does.");
+        ImGuiComponents.HelpMarker(TcLoc.T("This is not used for anything, it's just a note to help remember what this bother does."));
 
-        ImGui.Text("Addon Name:");
+        ImGui.Text(TcLoc.T("Addon Name:"));
         var addonName = node.Addon;
         if (ImGui.InputText($"##{node.Name}-{nameof(addonName)}", ref addonName, 100, ImGuiInputTextFlags.AutoSelectAll | ImGuiInputTextFlags.EnterReturnsTrue))
         {
@@ -91,7 +91,7 @@ public static class Custom
             CustomAddonCallbacks.Toggle();
         }
 
-        ImGui.Text("Parameters:");
+        ImGui.Text(TcLoc.T("Parameters:"));
         var callbackParams = node.CallbackParams;
         if (ImGui.InputText($"##{node.Name}-{nameof(callbackParams)}", ref callbackParams, 150, ImGuiInputTextFlags.AutoSelectAll | ImGuiInputTextFlags.EnterReturnsTrue))
         {

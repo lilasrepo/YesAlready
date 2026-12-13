@@ -27,8 +27,8 @@ internal class MateriaBlacklistWindow : Window
         var grades = catalog.CurrentGrades;
         var selected = C.TradeMultipleBlacklistItemIds;
 
-        ImGui.Text($"Blacklisted: {selected.Count}");
-        ImGui.TextDisabled("Outdated/not shown materia are automatically blacklisted");
+        ImGui.Text(TcLoc.T($"Blacklisted: {selected.Count}"));
+        ImGui.TextDisabled(TcLoc.T("Outdated/not shown materia are automatically blacklisted"));
         ImGui.Separator();
 
         ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
@@ -38,17 +38,17 @@ internal class MateriaBlacklistWindow : Window
         var visible = types.Where(t => search.Length == 0 || t.Name.Contains(search, StringComparison.OrdinalIgnoreCase)).ToList();
 
         ImGui.Spacing();
-        ImGui.Text("Category");
-        if (ImGui.Button("Battle"))
+        ImGui.Text(TcLoc.T("Category"));
+        if (ImGui.Button(TcLoc.L("Battle")))
             SetMany(visible.Where(t => t.Category == MateriaCategory.Battle).SelectMany(t => t.Grades.Select(g => g.ItemId)), true);
         ImGui.SameLine();
-        if (ImGui.Button("DoH"))
+        if (ImGui.Button(TcLoc.L("DoH")))
             SetMany(visible.Where(t => t.Category == MateriaCategory.DoH).SelectMany(t => t.Grades.Select(g => g.ItemId)), true);
         ImGui.SameLine();
-        if (ImGui.Button("DoL"))
+        if (ImGui.Button(TcLoc.L("DoL")))
             SetMany(visible.Where(t => t.Category == MateriaCategory.DoL).SelectMany(t => t.Grades.Select(g => g.ItemId)), true);
         ImGui.SameLine();
-        if (ImGui.Button("Clear All"))
+        if (ImGui.Button(TcLoc.L("Clear All")))
         {
             var currentIds = new HashSet<uint>(types.SelectMany(t => t.Grades.Select(g => g.ItemId)));
             if (selected.RemoveAll(currentIds.Contains) > 0)
@@ -56,7 +56,7 @@ internal class MateriaBlacklistWindow : Window
         }
 
         ImGui.Spacing();
-        ImGui.Text("Grade");
+        ImGui.Text(TcLoc.T("Grade"));
         foreach (var grade in grades)
         {
             using var gradeId = ImRaii.PushId(grade);
@@ -92,7 +92,7 @@ internal class MateriaBlacklistWindow : Window
                 var typeAllOn = typeIds.All(selected.Contains);
                 var typeAnyOn = typeIds.Any(selected.Contains);
 
-                if (ImGui.Button(typeAllOn ? "None" : "All", new Vector2(48, 0)))
+                if (ImGui.Button(typeAllOn ? TcLoc.L("None") : TcLoc.L("All"), new Vector2(48, 0)))
                     SetMany(typeIds, !typeAllOn);
                 ImGui.SameLine();
                 ImGui.Text(type.Name);

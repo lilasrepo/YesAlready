@@ -50,14 +50,14 @@ internal class MainWindow : Window
         if (Service.BlockListHandler.Locked)
         {
             ECommons.ImGuiMethods.ImGuiEx.TextWrapped(ImGuiColors.DalamudRed, $"Yes Already function is paused because following plugins have requested it: {Service.BlockListHandler.BlockList.Print()}");
-            if (ImGui.Button("Force unlock"))
+            if (ImGui.Button(TcLoc.L("Force unlock")))
             {
                 Service.BlockListHandler.BlockList.Clear();
             }
         }
 
         var enabled = C.Enabled;
-        if (ImGui.Checkbox("Enabled", ref enabled))
+        if (ImGui.Checkbox(TcLoc.L("Enabled"), ref enabled))
         {
             C.Enabled = enabled;
             C.Save();
@@ -67,15 +67,15 @@ internal class MainWindow : Window
         if (tabs)
         {
             //coreTab.Draw();
-            DisplayGenericOptions("YesNo", YesNo.DrawButtons, () => DisplayNodes(YesNoRootFolder, () => new TextEntryNode() { Enabled = false, Text = "Add some text here!" }));
-            DisplayGenericOptions("Ok", Ok.DrawButtons, () => DisplayNodes(OkRootFolder, () => new OkEntryNode() { Enabled = false, Text = "Add some text here!" }));
-            DisplayGenericOptions("List", Lists.DrawButtons, () => DisplayNodes(ListRootFolder, () => new ListEntryNode() { Enabled = false, Text = "Add some text here!" }));
-            DisplayGenericOptions("Talk", Talk.DrawButtons, () => DisplayNodes(TalkRootFolder, () => new TalkEntryNode { Enabled = false, TargetText = "Your text goes here" }));
-            DisplayGenericOptions("Numerics", Numerics.DrawButtons, () => DisplayNodes(NumericsRootFolder, () => new NumericsEntryNode() { Enabled = false, Text = "Add some text here!" }));
+            DisplayGenericOptions(TcLoc.L("YesNo"), YesNo.DrawButtons, () => DisplayNodes(YesNoRootFolder, () => new TextEntryNode() { Enabled = false, Text = "Add some text here!" }));
+            DisplayGenericOptions(TcLoc.L("Ok"), Ok.DrawButtons, () => DisplayNodes(OkRootFolder, () => new OkEntryNode() { Enabled = false, Text = "Add some text here!" }));
+            DisplayGenericOptions(TcLoc.L("List"), Lists.DrawButtons, () => DisplayNodes(ListRootFolder, () => new ListEntryNode() { Enabled = false, Text = "Add some text here!" }));
+            DisplayGenericOptions(TcLoc.L("Talk"), Talk.DrawButtons, () => DisplayNodes(TalkRootFolder, () => new TalkEntryNode { Enabled = false, TargetText = "Your text goes here" }));
+            DisplayGenericOptions(TcLoc.L("Numerics"), Numerics.DrawButtons, () => DisplayNodes(NumericsRootFolder, () => new NumericsEntryNode() { Enabled = false, Text = "Add some text here!" }));
             Bothers.Draw();
-            DisplayGenericOptions("Custom", Custom.DrawButtons, () => DisplayNodes(C.CustomRootFolder, () => new CustomEntryNode() { Enabled = false, Text = "Add some text here!" }));
+            DisplayGenericOptions(TcLoc.L("Custom"), Custom.DrawButtons, () => DisplayNodes(C.CustomRootFolder, () => new CustomEntryNode() { Enabled = false, Text = "Add some text here!" }));
             DisplayMiscOptions();
-            using (var tab = ImRaii.TabItem("Log"))
+            using (var tab = ImRaii.TabItem(TcLoc.L("Log")))
                 if (tab)
                 {
                     using var child = ImRaii.Child("LogContent", Vector2.Zero);
@@ -116,7 +116,7 @@ internal class MainWindow : Window
 
     private void DisplayMiscOptions()
     {
-        using var tab = ImRaii.TabItem("Settings");
+        using var tab = ImRaii.TabItem(TcLoc.L("Settings"));
         if (!tab) return;
         using var child = ImRaii.Child("SettingsContent", Vector2.Zero);
         if (!child) return;
@@ -128,7 +128,7 @@ internal class MainWindow : Window
                 var config = DalamudReflector.GetService("Dalamud.Configuration.Internal.DalamudConfiguration");
                 var dtrList = config.GetFoP<List<string>>("DtrIgnore");
                 var enabled = !dtrList.Contains(Svc.PluginInterface.InternalName);
-                if (ImGui.Checkbox("DTR", ref enabled))
+                if (ImGui.Checkbox(TcLoc.L("DTR"), ref enabled))
                 {
                     if (enabled)
                     {
@@ -140,7 +140,7 @@ internal class MainWindow : Window
                     }
                     config.Call("QueueSave", []);
                 }
-                ImGuiX.IndentedTextColored($"Display the status of the {Name} in the Server Info Bar (DTR Bar). Clicking toggles the plugin.");
+                ImGuiX.IndentedTextColored(TcLoc.T($"Display the status of the {Name} in the Server Info Bar (DTR Bar). Clicking toggles the plugin."));
             }
             catch (Exception e)
             {
@@ -168,7 +168,7 @@ internal class MainWindow : Window
                 }
             }
         }
-        ImGuiX.IndentedTextColored($"Select the chat channel for {Name} messages to output to.");
+        ImGuiX.IndentedTextColored(TcLoc.T($"Select the chat channel for {Name} messages to output to."));
 
         DrawHotkeySettings();
     }
@@ -184,13 +184,13 @@ internal class MainWindow : Window
         var disableHotkeyIndex = Array.IndexOf(HotkeyValues, C.DisableKey);
 
         ImGui.SetNextItemWidth(85);
-        if (ImGui.Combo("Disable Hotkey", ref disableHotkeyIndex, HotkeyChoices, HotkeyChoices.Length))
+        if (ImGui.Combo(TcLoc.L("Disable Hotkey"), ref disableHotkeyIndex, HotkeyChoices, HotkeyChoices.Length))
         {
             C.DisableKey = HotkeyValues[disableHotkeyIndex];
             C.Save();
         }
 
-        ImGuiX.IndentedTextColored("While this key is held, the plugin is disabled.");
+        ImGuiX.IndentedTextColored(TcLoc.T("While this key is held, the plugin is disabled."));
 
         if (!HotkeyValues.Contains(C.ForcedYesKey))
         {
@@ -201,7 +201,7 @@ internal class MainWindow : Window
         var forcedYesHotkeyIndex = Array.IndexOf(HotkeyValues, C.ForcedYesKey);
 
         ImGui.SetNextItemWidth(85);
-        if (ImGui.Combo("Forced Yes Hotkey", ref forcedYesHotkeyIndex, HotkeyChoices, HotkeyChoices.Length))
+        if (ImGui.Combo(TcLoc.L("Forced Yes Hotkey"), ref forcedYesHotkeyIndex, HotkeyChoices, HotkeyChoices.Length))
         {
             C.ForcedYesKey = HotkeyValues[forcedYesHotkeyIndex];
             C.Save();
@@ -209,7 +209,7 @@ internal class MainWindow : Window
 
         ImGui.SameLine();
         var separateForcedKeys = C.SeparateForcedKeys;
-        if (ImGui.Checkbox("Separate Yes/Talk", ref separateForcedKeys))
+        if (ImGui.Checkbox(TcLoc.L("Separate Yes/Talk"), ref separateForcedKeys))
         {
             C.SeparateForcedKeys = separateForcedKeys;
             C.Save();
@@ -219,14 +219,14 @@ internal class MainWindow : Window
         {
             var forcedTalkHotkeyIndex = Array.IndexOf(HotkeyValues, C.ForcedTalkKey);
             ImGui.SetNextItemWidth(85);
-            if (ImGui.Combo("Forced Talk Hotkey", ref forcedTalkHotkeyIndex, HotkeyChoices, HotkeyChoices.Length))
+            if (ImGui.Combo(TcLoc.L("Forced Talk Hotkey"), ref forcedTalkHotkeyIndex, HotkeyChoices, HotkeyChoices.Length))
             {
                 C.ForcedTalkKey = HotkeyValues[forcedTalkHotkeyIndex];
                 C.Save();
             }
         }
 
-        ImGuiX.IndentedTextColored("While this key is held, any Yes/No prompt will always default to yes, and all talk dialogue will be skipped. Be careful.");
+        ImGuiX.IndentedTextColored(TcLoc.T("While this key is held, any Yes/No prompt will always default to yes, and all talk dialogue will be skipped. Be careful."));
     }
 
     // ====================================================================================================
@@ -283,7 +283,7 @@ internal class MainWindow : Window
             ImGui.PopStyleColor();
 
         if (!validRegex)
-            ImGuiX.TextTooltip("Invalid Text Regex");
+            ImGuiX.TextTooltip(TcLoc.T("Invalid Text Regex"));
 
         if (ImGui.IsItemHovered())
         {
@@ -388,7 +388,7 @@ internal class MainWindow : Window
             {
                 ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, spacing);
 
-                if (ImGuiX.IconButton(FontAwesomeIcon.Plus, "Add entry"))
+                if (ImGuiX.IconButton(FontAwesomeIcon.Plus, TcLoc.T("Add entry")))
                 {
                     if (root == YesNoRootFolder)
                     {
@@ -405,7 +405,7 @@ internal class MainWindow : Window
                 }
 
                 ImGui.SameLine();
-                if (ImGuiX.IconButton(FontAwesomeIcon.SearchPlus, "Add last seen as new entry"))
+                if (ImGuiX.IconButton(FontAwesomeIcon.SearchPlus, TcLoc.T("Add last seen as new entry")))
                 {
                     if (root == YesNoRootFolder)
                     {
@@ -438,7 +438,7 @@ internal class MainWindow : Window
                 }
 
                 ImGui.SameLine();
-                if (ImGuiX.IconButton(FontAwesomeIcon.FolderPlus, "Add folder"))
+                if (ImGuiX.IconButton(FontAwesomeIcon.FolderPlus, TcLoc.T("Add folder")))
                 {
                     var newNode = new TextFolderNode { Name = "Untitled folder" };
                     folderNode.Children.Add(newNode);
@@ -447,7 +447,7 @@ internal class MainWindow : Window
 
                 var trashWidth = ImGuiX.GetIconButtonWidth(FontAwesomeIcon.TrashAlt);
                 ImGui.SameLine(ImGui.GetContentRegionMax().X - trashWidth);
-                if (ImGuiX.IconButton(FontAwesomeIcon.TrashAlt, "Delete"))
+                if (ImGuiX.IconButton(FontAwesomeIcon.TrashAlt, TcLoc.T("Delete")))
                 {
                     if (C.TryFindParent(node, out var parentNode))
                     {

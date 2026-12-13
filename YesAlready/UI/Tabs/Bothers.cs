@@ -30,7 +30,7 @@ public static class Bothers
 
     public static void Draw()
     {
-        using var tab = ImRaii.TabItem("Bothers");
+        using var tab = ImRaii.TabItem(TcLoc.L("Bothers"));
         if (!tab) return;
         using var idScope = ImRaii.PushId("BothersOptions");
         using var child = ImRaii.Child("BothersContent", System.Numerics.Vector2.Zero);
@@ -56,7 +56,7 @@ public static class Bothers
             if (_filterUpdate)
                 ImGui.SetNextItemOpen(searchFilter.Length > 0);
 
-            if (!ImGui.CollapsingHeader(header))
+            if (!ImGui.CollapsingHeader(TcLoc.L(header)))
                 continue;
 
             foreach (var (feature, bother) in bothers)
@@ -69,7 +69,7 @@ public static class Bothers
     {
         using var style = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, new System.Numerics.Vector2(ImGui.GetStyle().ItemSpacing.X / 2, ImGui.GetStyle().ItemSpacing.Y));
 
-        if (ImGuiX.IconButton(FontAwesomeIcon.Times, "Clear search"))
+        if (ImGuiX.IconButton(FontAwesomeIcon.Times, TcLoc.T("Clear search")))
         {
             searchFilter = string.Empty;
             _filterUpdate = true;
@@ -93,7 +93,7 @@ public static class Bothers
         using var id = ImRaii.PushId($"{feature.Key}_{bother.ConfigProperty}");
 
         var value = GetConfigBool(bother.ConfigProperty);
-        if (ImGui.Checkbox(bother.Label is string label ? $"{feature.Key} - {label}" : feature.Key, ref value))
+        if (ImGui.Checkbox(bother.Label is string label ? $"{feature.Key} - {TcLoc.T(label)}" : feature.Key, ref value))
         {
             SetConfigBool(bother.ConfigProperty, value);
 
@@ -109,7 +109,7 @@ public static class Bothers
             C.Save();
         }
 
-        ImGuiX.IndentedTextColored(bother.Description);
+        ImGuiX.IndentedTextColored(TcLoc.T(bother.Description));
 
         if (bother.ConfigProperty == nameof(Configuration.ItemInspectionResultEnabled) && value)
         {
@@ -120,7 +120,7 @@ public static class Bothers
                 C.ItemInspectionResultRateLimiter = rateLimit;
                 C.Save();
             }
-            ImGuiX.IndentedTextColored("Rate limiter (pause after N items, 0 to disable).");
+            ImGuiX.IndentedTextColored(TcLoc.T("Rate limiter (pause after N items, 0 to disable)."));
         }
 
         if (bother.ConfigProperty == nameof(Configuration.TradeMultiple) && value)
@@ -137,12 +137,12 @@ public static class Bothers
     {
         using var settingsIndent = ImRaii.PushIndent();
         var side = (int)C.KupoOfFortuneSide;
-        if (ImGui.Combo("Side##KupoSide", ref side, Features.HWDLottery.Side.Values.Select(v => v.ToString()).ToList(), Features.HWDLottery.Side.Values.Length))
+        if (ImGui.Combo(TcLoc.L("Side##KupoSide"), ref side, Features.HWDLottery.Side.Values.Select(v => v.ToString()).ToList(), Features.HWDLottery.Side.Values.Length))
         {
             C.KupoOfFortuneSide = (Features.HWDLottery.Side)side;
             C.Save();
         }
-        ImGuiX.IndentedTextColored("Which side to select from when picking a fortune. Left eliminates 1st and 5th as candidate prizes.");
+        ImGuiX.IndentedTextColored(TcLoc.T("Which side to select from when picking a fortune. Left eliminates 1st and 5th as candidate prizes."));
     }
 
     private static void DrawTradeMultipleSettings()
@@ -151,26 +151,26 @@ public static class Bothers
 
         var mode = (int)C.TransmuteMode;
         var modes = new[] { "All Same", "All Different" };
-        if (ImGui.Combo("Mode##TransmuteMode", ref mode, modes, modes.Length))
+        if (ImGui.Combo(TcLoc.L("Mode##TransmuteMode"), ref mode, modes, modes.Length))
         {
             C.TransmuteMode = (Configuration.TradeMultipleMode)mode;
             C.Save();
         }
-        ImGuiX.IndentedTextColored("Whether to submit all of the same materia at once or try to use all different.");
+        ImGuiX.IndentedTextColored(TcLoc.T("Whether to submit all of the same materia at once or try to use all different."));
 
         if (C.TransmuteMode == Configuration.TradeMultipleMode.AllDifferent)
         {
             var requireUnique = C.TradeMultipleRequireUnique;
-            if (ImGui.Checkbox("Require all different", ref requireUnique))
+            if (ImGui.Checkbox(TcLoc.L("Require all different"), ref requireUnique))
             {
                 C.TradeMultipleRequireUnique = requireUnique;
                 C.Save();
             }
-            ImGuiX.IndentedTextColored("If enabled, stop instead of padding with duplicate types when fewer than five unique materia are available.");
+            ImGuiX.IndentedTextColored(TcLoc.T("If enabled, stop instead of padding with duplicate types when fewer than five unique materia are available."));
         }
 
         var count = C.TradeMultipleBlacklistItemIds.Count;
-        if (ImGui.Button($"Blacklist materia ({count})##TransmuteBlacklistOpen"))
+        if (ImGui.Button(TcLoc.L($"Blacklist materia ({count})##TransmuteBlacklistOpen")))
             EzConfigGui.GetWindow<MateriaBlacklistWindow>()?.Toggle();
     }
 
@@ -179,50 +179,50 @@ public static class Bothers
         using var indent = ImRaii.PushIndent();
 
         var onlyInv = C.HousingGardeningOnlyInventory;
-        if (ImGui.Checkbox("Show only inventory items##GardeningOnlyInv", ref onlyInv))
+        if (ImGui.Checkbox(TcLoc.L("Show only inventory items##GardeningOnlyInv"), ref onlyInv))
         {
             C.HousingGardeningOnlyInventory = onlyInv;
             C.Save();
         }
 
-        DrawGardeningItemCombo("Soil", filterGroup: 21, selectedId: C.HousingGardeningSoil, id =>
+        DrawGardeningItemCombo(TcLoc.L("Soil"), filterGroup: 21, selectedId: C.HousingGardeningSoil, id =>
         {
             C.HousingGardeningSoil = id;
             C.Save();
         });
-        DrawGardeningItemCombo("Seed", filterGroup: 20, selectedId: C.HousingGardeningSeed, id =>
+        DrawGardeningItemCombo(TcLoc.L("Seed"), filterGroup: 20, selectedId: C.HousingGardeningSeed, id =>
         {
             C.HousingGardeningSeed = id;
             C.Save();
         });
 
         var fallback = C.HousingGardeningFallback;
-        if (ImGui.Checkbox("Fallback to first available", ref fallback))
+        if (ImGui.Checkbox(TcLoc.L("Fallback to first available"), ref fallback))
         {
             C.HousingGardeningFallback = fallback;
             C.Save();
         }
-        ImGuiX.IndentedTextColored("If the preferred soil/seed is missing, use the first matching item in inventory.");
+        ImGuiX.IndentedTextColored(TcLoc.T("If the preferred soil/seed is missing, use the first matching item in inventory."));
 
         var autoConfirm = C.HousingGardeningConfirm;
-        if (ImGui.Checkbox("Auto confirm##GardeningConfirm", ref autoConfirm))
+        if (ImGui.Checkbox(TcLoc.L("Auto confirm##GardeningConfirm"), ref autoConfirm))
         {
             C.HousingGardeningConfirm = autoConfirm;
             C.Save();
         }
-        ImGuiX.IndentedTextColored("Plant the seeds after selecting them.");
+        ImGuiX.IndentedTextColored(TcLoc.T("Plant the seeds after selecting them."));
 
         var includeFert = C.HousingGardeningUseFertilizer;
-        if (ImGui.Checkbox("Auto-select fertilizer", ref includeFert))
+        if (ImGui.Checkbox(TcLoc.L("Auto-select fertilizer"), ref includeFert))
         {
             C.HousingGardeningUseFertilizer = includeFert;
             C.Save();
         }
-        ImGuiX.IndentedTextColored("When the fertilize inventory opens, select the preferred fertilizer.");
+        ImGuiX.IndentedTextColored(TcLoc.T("When the fertilize inventory opens, select the preferred fertilizer."));
 
         if (C.HousingGardeningUseFertilizer)
         {
-            DrawGardeningItemCombo("Fertilizer", filterGroup: 22, selectedId: C.HousingGardeningFertilizer, id =>
+            DrawGardeningItemCombo(TcLoc.L("Fertilizer"), filterGroup: 22, selectedId: C.HousingGardeningFertilizer, id =>
             {
                 C.HousingGardeningFertilizer = id;
                 C.Save();
@@ -241,7 +241,7 @@ public static class Bothers
         if (!combo)
             return;
 
-        if (ImGui.Selectable("(none)", selectedId == 0))
+        if (ImGui.Selectable(TcLoc.L("(none)"), selectedId == 0))
             setSelected(0);
 
         var im = InventoryManager.Instance();

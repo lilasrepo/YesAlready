@@ -17,7 +17,7 @@ public static class Numerics
     {
         using var style = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, new Vector2(ImGui.GetStyle().ItemSpacing.X / 2, ImGui.GetStyle().ItemSpacing.Y));
 
-        if (ImGuiX.IconButton(FontAwesomeIcon.Plus, "Add new entry"))
+        if (ImGuiX.IconButton(FontAwesomeIcon.Plus, TcLoc.T("Add new entry")))
         {
             var newNode = new NumericsEntryNode { Enabled = false, Text = "Your text goes here" };
             NumericsRootFolder.Children.Add(newNode);
@@ -25,7 +25,7 @@ public static class Numerics
         }
 
         ImGui.SameLine();
-        if (ImGuiX.IconButton(FontAwesomeIcon.SearchPlus, "Add last seen as new entry"))
+        if (ImGuiX.IconButton(FontAwesomeIcon.SearchPlus, TcLoc.T("Add last seen as new entry")))
         {
             var io = ImGui.GetIO();
             var createFolder = io.KeyShift;
@@ -36,7 +36,7 @@ public static class Numerics
         }
 
         ImGui.SameLine();
-        if (ImGuiX.IconButton(FontAwesomeIcon.FolderPlus, "Add folder"))
+        if (ImGuiX.IconButton(FontAwesomeIcon.FolderPlus, TcLoc.T("Add folder")))
         {
             var newNode = new TextFolderNode { Name = "Untitled folder" };
             NumericsRootFolder.Children.Add(newNode);
@@ -44,24 +44,24 @@ public static class Numerics
         }
 
         var sb = new StringBuilder();
-        sb.AppendLine("Enter into the input all or part of the text inside a dialog.");
-        sb.AppendLine("For example: \"Remove how many from stack?\" for the split stack dialog.");
+        sb.AppendLine(TcLoc.T("Enter into the input all or part of the text inside a dialog."));
+        sb.AppendLine(TcLoc.T("For example: \"Remove how many from stack?\" for the split stack dialog."));
         sb.AppendLine();
-        sb.AppendLine("Alternatively, wrap your text in forward slashes to use as a regex.");
-        sb.AppendLine("As such: \"/Remove .*/\"");
+        sb.AppendLine(TcLoc.T("Alternatively, wrap your text in forward slashes to use as a regex."));
+        sb.AppendLine(TcLoc.T("As such: \"/Remove .*/\""));
         sb.AppendLine();
-        sb.AppendLine("If it matches, the ok button will be clicked.");
+        sb.AppendLine(TcLoc.T("If it matches, the ok button will be clicked."));
         sb.AppendLine();
-        sb.AppendLine("Right click a line to view options.");
-        sb.AppendLine("Double click an entry for quick enable/disable.");
-        sb.AppendLine("Ctrl-Shift right click a line to delete it and any children.");
+        sb.AppendLine(TcLoc.T("Right click a line to view options."));
+        sb.AppendLine(TcLoc.T("Double click an entry for quick enable/disable."));
+        sb.AppendLine(TcLoc.T("Ctrl-Shift right click a line to delete it and any children."));
         sb.AppendLine();
-        sb.AppendLine("\"Add last seen as new entry\" button modifiers:");
-        sb.AppendLine("   Shift-Click to add to a new or first existing folder.");
-        sb.AppendLine("   Ctrl-Click to create an entry restricted to the current zone.");
+        sb.AppendLine(TcLoc.T("\"Add last seen as new entry\" button modifiers:"));
+        sb.AppendLine(TcLoc.T("   Shift-Click to add to a new or first existing folder."));
+        sb.AppendLine(TcLoc.T("   Ctrl-Click to create an entry restricted to the current zone."));
         sb.AppendLine();
-        sb.AppendLine("Currently supported numeric addons:");
-        sb.AppendLine("  - InputNumeric");
+        sb.AppendLine(TcLoc.T("Currently supported numeric addons:"));
+        sb.AppendLine(TcLoc.T("  - InputNumeric"));
 
         ImGui.SameLine();
         ImGuiX.IconButton(FontAwesomeIcon.QuestionCircle, sb.ToString());
@@ -73,7 +73,7 @@ public static class Numerics
         using var style = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, spacing);
 
         var enabled = node.Enabled;
-        if (ImGui.Checkbox("Enabled", ref enabled))
+        if (ImGui.Checkbox(TcLoc.L("Enabled"), ref enabled))
         {
             node.Enabled = enabled;
             C.Save();
@@ -82,7 +82,7 @@ public static class Numerics
         var trashAltWidth = ImGuiX.GetIconButtonWidth(FontAwesomeIcon.TrashAlt);
 
         ImGui.SameLine(ImGui.GetContentRegionMax().X - trashAltWidth);
-        if (ImGuiX.IconButton(FontAwesomeIcon.TrashAlt, "Delete"))
+        if (ImGuiX.IconButton(FontAwesomeIcon.TrashAlt, TcLoc.T("Delete")))
         {
             if (C.TryFindParent(node, out var parentNode))
             {
@@ -99,7 +99,7 @@ public static class Numerics
         }
 
         var percent = node.IsPercent;
-        if (ImGui.Checkbox("Percentage", ref percent))
+        if (ImGui.Checkbox(TcLoc.L("Percentage"), ref percent))
         {
             node.IsPercent = percent;
             C.Save();
@@ -107,7 +107,7 @@ public static class Numerics
         if (node.IsPercent)
         {
             var percentage = node.Percentage;
-            if (ImGui.SliderInt($"Percent of Max##{node.GetHashCode()}", ref percentage, 0, 100, "%d%%", ImGuiSliderFlags.AlwaysClamp))
+            if (ImGui.SliderInt(TcLoc.L($"Percent of Max##{node.GetHashCode()}"), ref percentage, 0, 100, "%d%%", ImGuiSliderFlags.AlwaysClamp))
             {
                 node.Percentage = percentage < 0 ? 0 : percentage;
                 node.Percentage = percentage > 100 ? 100 : percentage;
@@ -117,7 +117,7 @@ public static class Numerics
         else
         {
             var quantity = node.Quantity;
-            if (ImGui.InputInt($"Default Quantity##{node.GetHashCode()}", ref quantity))
+            if (ImGui.InputInt(TcLoc.L($"Default Quantity##{node.GetHashCode()}"), ref quantity))
             {
                 node.Quantity = quantity < 1 ? 1 : quantity;
                 C.Save();
@@ -125,7 +125,7 @@ public static class Numerics
         }
 
         var zoneRestricted = node.ZoneRestricted;
-        if (ImGui.Checkbox("Zone Restricted", ref zoneRestricted))
+        if (ImGui.Checkbox(TcLoc.L("Zone Restricted"), ref zoneRestricted))
         {
             node.ZoneRestricted = zoneRestricted;
             C.Save();
@@ -135,11 +135,11 @@ public static class Numerics
         var searchPlusWidth = ImGuiX.GetIconButtonWidth(FontAwesomeIcon.SearchPlus);
 
         ImGui.SameLine(ImGui.GetContentRegionMax().X - searchWidth);
-        if (ImGuiX.IconButton(FontAwesomeIcon.Search, "Zone List"))
+        if (ImGuiX.IconButton(FontAwesomeIcon.Search, TcLoc.T("Zone List")))
             EzConfigGui.GetWindow<ZoneListWindow>()?.Toggle();
 
         ImGui.SameLine(ImGui.GetContentRegionMax().X - searchWidth - searchPlusWidth - spacing.X);
-        if (ImGuiX.IconButton(FontAwesomeIcon.SearchPlus, "Fill with current zone"))
+        if (ImGuiX.IconButton(FontAwesomeIcon.SearchPlus, TcLoc.T("Fill with current zone")))
         {
             var currentID = Svc.ClientState.TerritoryType;
             if (P.TerritoryNames.TryGetValue(currentID, out var zoneName))
@@ -215,11 +215,11 @@ public static class Numerics
             ImGui.PopStyleColor();
 
         if (!validRegex && !validZone)
-            ImGuiX.TextTooltip("Invalid Text and Zone Regex");
+            ImGuiX.TextTooltip(TcLoc.T("Invalid Text and Zone Regex"));
         else if (!validRegex)
-            ImGuiX.TextTooltip("Invalid Text Regex");
+            ImGuiX.TextTooltip(TcLoc.T("Invalid Text Regex"));
         else if (!validZone)
-            ImGuiX.TextTooltip("Invalid Zone Regex");
+            ImGuiX.TextTooltip(TcLoc.T("Invalid Zone Regex"));
 
         if (ImGui.IsItemHovered())
         {
