@@ -115,7 +115,8 @@ internal class SelectYesno : TextMatchingFeature
         new Regex(@"Join .* party\?"),
         new Regex(@".*のパーティに参加します。よろしいですか？"),
         new Regex(@"Der Gruppe von .* beitreten\?"),
-        new Regex(@"Rejoindre l'équipe de .*\?")
+        new Regex(@"Rejoindre l'équipe de .*\?"),
+        new Regex(@"確定要加入.*的小隊嗎？") // TC Addon 120
         // if someone could add the chinese and korean translations that'd be nice
     ];
 
@@ -124,7 +125,8 @@ internal class SelectYesno : TextMatchingFeature
         "collectability of",
         "収集価値",
         "Sammlerwert",
-        "Valeur de collection"
+        "Valeur de collection",
+        "確定要將下列道具收為收藏品嗎" // TC Addon 3815; "收藏價值" alone would also match the discard prompt (153)
         // if someone could add the chinese and korean translations that'd be nice
     ];
 }
