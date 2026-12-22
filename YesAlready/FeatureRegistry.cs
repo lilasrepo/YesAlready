@@ -11,7 +11,7 @@ public sealed class FeatureRegistry : IPluginService, IDisposable
     private readonly List<BaseFeature> _features = [];
     private readonly Dictionary<Type, BaseFeature> _byType = [];
     // porting-note(api13): upstream writes this as the C# 14 collection-expression argument form
-    // `[with(StringComparer.OrdinalIgnoreCase)]`, which this net9 build's compiler does not accept.
+    // `new(StringComparer.OrdinalIgnoreCase)`, which this net9 build's compiler does not accept.
     // The constructor call below is the same dictionary with the same comparer.
     private readonly Dictionary<string, BaseFeature> _byName = new(StringComparer.OrdinalIgnoreCase);
 

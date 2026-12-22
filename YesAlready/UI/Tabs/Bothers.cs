@@ -129,6 +129,7 @@ public static class Bothers
         if (bother.ConfigProperty == nameof(Configuration.HousingGardeningAutoSelect) && value)
             DrawAutoSelectGardeningSettings();
 
+        // B1(api13): side selection writes AddonHWDLottery.SelectedIndex, absent from CS 6966 (see Features/HWDLottery.cs)
         //if (bother.ConfigProperty == nameof(Configuration.KupoOfFortune) && value)
         //    DrawKupoOfFortuneSettings();
     }

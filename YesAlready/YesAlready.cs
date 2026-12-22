@@ -26,7 +26,7 @@ public class YesAlready : IDalamudPlugin
     internal bool Active => C.Enabled && !Service.BlockListHandler.Locked;
 
     public YesAlready(IDalamudPluginInterface pluginInterface)
-    {
+    { TcMenu.Init(pluginInterface);
         P = this;
         // porting-note(api13) MUST RE-APPLY: upstream initialises clib BEFORE ECommons.
         // clib's Svc.Init -> RegisterPluginServices constructs every IPluginService, including

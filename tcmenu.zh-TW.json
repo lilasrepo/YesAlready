@@ -1,0 +1,16 @@
+{
+  "project": "YesAlready",
+  "hook": {
+    "file": "YesAlready/YesAlready.cs",
+    "after": "public YesAlready(IDalamudPluginInterface pluginInterface)\n    {",
+    "expr": "pluginInterface"
+  },
+  "Punchline": {
+    "en": "Clicks Yes in various dialogs you've specified.",
+    "zh": "在你指定的各種對話框中自動點「是」。"
+  },
+  "Description": {
+    "en": "Tired of clicking yes in Praetorium? Can't stand using keys in dungeons? Well do I have the plugin for you! Yes Already is specifically designed to click all the annoying dialogs you've grown accustomed facerolling. Just enter the dialog text, and you'll never see it again! Also works with /regex/ and has several built-in modules for dialogs that aren't quite yes/no prompts but act like it (like desynth).",
+    "zh": "厭倦在主線副本裡一直點「是」？受不了在副本裡用鑰匙還要確認？這個 plugin 就是為你準備的！Yes Already 會自動點掉那些你早已習慣直接按過去的煩人對話框。只要輸入對話框的文字，就不會再看到它！也支援 /regex/，並內建多個模組，處理不是「是／否」但性質類似的提示（例如分解）。"
+  }
+}
